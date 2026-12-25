@@ -40,7 +40,7 @@ export const Answer = memo(function Answer({ parts, events, batching, onToggle }
       {parts.length > 0 && (
         <Pressable testID="stats" onPress={onToggle} hitSlop={8}>
           <Text style={styles.stats}>
-            {events} events · {renders.current} renders · batching {batching ? 'on' : 'off'}
+            events {events} · renders {renders.current} · batching {batching ? 'on' : 'off'}
           </Text>
         </Pressable>
       )}

@@ -70,6 +70,8 @@ export function TaskScreen() {
   const needsReview = !!approval?.changed && reviewed !== approval.id;
   const refused = task.refused && (needsReview || task.refused.approvalId === approval?.id) ? task.refused : null;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Refused as changed: this card is out of date, and the new one has not arrived yet.
+  const stale = task.refused?.reason === 'changed' && task.refused.approvalId === approval?.id;
 
   if (!task.task) {
     return (
@@ -136,7 +138,7 @@ export function TaskScreen() {
               <Button id="reject" label="Reject" tone={color.muted} disabled={task.sending} onPress={() => task.respond(approval, 'rejected')} />
             </View>
             <View style={styles.cell}>
-              <Button id="approve" label="Approve" tone={color.green} disabled={task.sending} onPress={() => task.respond(approval, 'approved')} />
+              <Button id="approve" label="Approve" tone={color.green} disabled={task.sending || stale} onPress={() => task.respond(approval, 'approved')} />
             </View>
           </View>
         )}

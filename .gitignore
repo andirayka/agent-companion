@@ -45,3 +45,4 @@ server/data/
 
 # verification scratch output
 .verify/
+modules/*/android/build/

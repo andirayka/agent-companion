@@ -53,6 +53,8 @@ export function useTask() {
   const clockOffset = useRef(0);
   const stream = useRef<TaskStream | null>(null);
   const busy = useRef(false);
+  /** The approval the server has already accepted a decision for. */
+  const settled = useRef('');
   const batchingNow = useRef(batching);
   batchingNow.current = batching;
   if (stream.current) stream.current.batchMs = batching ? BATCH_MS : 0;
@@ -133,7 +135,8 @@ export function useTask() {
   }
 
   async function respond(approval: Approval, decision: Decision) {
-    if (busy.current) return; // the second tap of a double tap
+    // The second tap of a double tap, whether the first is still on its way or already answered.
+    if (busy.current || settled.current === approval.id) return;
     busy.current = true;
     setSending(true);
     setRefused(null);
@@ -147,7 +150,8 @@ export function useTask() {
     });
     busy.current = false;
     // After a success the buttons stay off until the stream shows the outcome.
-    if (!result.ok) {
+    if (result.ok) settled.current = approval.id;
+    else {
       setSending(false);
       setRefused({ approvalId: approval.id, reason: result.reason });
     }

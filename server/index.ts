@@ -12,7 +12,9 @@ import { Tasks } from './tasks.ts';
 const port = Number(process.env.PORT ?? 4108);
 const dbPath = process.env.DB_PATH ?? 'server/data/tasks.db';
 mkdirSync(dirname(dbPath), { recursive: true });
-const tasks = new Tasks(new DatabaseSync(dbPath));
+const db = new DatabaseSync(dbPath);
+db.exec('PRAGMA journal_mode = WAL'); // the demo reads the records while the server writes
+const tasks = new Tasks(db);
 
 const settings = { tokenMs: 40, stepMs: 3000, ttlMs: 120_000 };
 const faults = { muted: false, dropResponses: 0, downUntil: 0 };
