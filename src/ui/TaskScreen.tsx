@@ -23,16 +23,20 @@ function Button({ id, label, onPress, tone = color.blue, disabled = false }: {
   );
 }
 
-/** The time on the server, ticking. Expiry is judged by the server's clock, not the phone's. */
-function useServerTime(offset: { current: number }, ticking: boolean) {
-  const [now, setNow] = useState(Date.now());
+/**
+ * Whole seconds until `expiresAt`, by the server's clock, not the phone's. The screen is
+ * only rendered again when that number changes.
+ */
+function useSecondsLeft(expiresAt: number | undefined, offset: { current: number }) {
+  const left = () =>
+    expiresAt === undefined ? 0 : Math.max(0, Math.ceil((expiresAt - Date.now() - offset.current) / 1000));
+  const [, setShown] = useState(0);
   useEffect(() => {
-    if (!ticking) return;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 500);
+    if (expiresAt === undefined) return;
+    const id = setInterval(() => setShown(left()), 250);
     return () => clearInterval(id);
-  }, [ticking]);
-  return now + offset.current;
+  }, [expiresAt]);
+  return left();
 }
 
 function statusOf(view: TaskView, online: boolean, expired: boolean): [string, string] {
@@ -55,8 +59,10 @@ export function TaskScreen() {
   const task = useTask();
   const { view } = task;
   const approval = view.approval;
-  const now = useServerTime(task.clockOffset, approval?.outcome === 'pending');
-  const secondsLeft = approval ? Math.max(0, Math.ceil((approval.expiresAt - now) / 1000)) : 0;
+  const secondsLeft = useSecondsLeft(
+    approval?.outcome === 'pending' ? approval.expiresAt : undefined,
+    task.clockOffset,
+  );
   const expired = approval?.outcome === 'pending' && secondsLeft === 0;
   const [status, tone] = statusOf(view, task.online, expired);
 
