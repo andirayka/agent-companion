@@ -1,0 +1,59 @@
+Each break was applied alone, `npm test` was run, and the file was restored.
+
+=== 1. resume point ignores events that are waiting for the next batch
+--- src/task/stream.ts
+- return this.waiting.at(-1)?.seq ?? this.view.lastSeq;
++ return this.view.lastSeq;
+exit code 1
+failed with SEED=1
+✖ random drops, repeats, restarts, taps and expiry (7.112375ms)
+✖ a batch is one screen update; without batching it is one per event (0.466375ms)
+✖ a resume point includes events not yet on screen; repeats are ignored and holes rejected (0.209708ms)
+ℹ pass 13
+ℹ fail 3
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: the text has a gap or a repeat
+
+=== 2. server does not check that the approval is the newest one
+--- server/tasks.ts
+- if (newest !== request || hash !== request.hash)
++ if (hash !== request.hash)
+exit code 1
+failed with SEED=1
+✖ random drops, repeats, restarts, taps and expiry (19.07025ms)
+✖ a changed action cannot be approved with the old id or the old hash (1.157666ms)
+ℹ pass 14
+ℹ fail 2
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: ran an action that had been replaced
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+=== 3. server does not check expiry
+--- server/tasks.ts
+- if (this.now() >= request.expiresAt) {
++ if (false) {
+exit code 1
+failed with SEED=52
+✖ random drops, repeats, restarts, taps and expiry (1895.7685ms)
+✖ expiry: one millisecond before is accepted, on the deadline is refused (1.042666ms)
+ℹ pass 14
+ℹ fail 2
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: ran after expiry
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+=== 4. server forgets that it already decided (no deduplication)
+--- server/tasks.ts
+- if (decided?.type === 'decided') {
++ if (false) {
+exit code 1
+failed with SEED=1
+✖ random drops, repeats, restarts, taps and expiry (17.855375ms)
+✖ an approval executes once, however often it is sent (0.583792ms)
+✖ a retry of a successful approval succeeds even after it would have expired (1.03025ms)
+✖ the first decision wins (0.474333ms)
+ℹ pass 12
+ℹ fail 4
+✖ failing tests:
+  Error: UNIQUE constraint failed: executions.approval_id
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
