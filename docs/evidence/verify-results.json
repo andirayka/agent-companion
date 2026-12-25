@@ -1,0 +1,55 @@
+{
+  "environment": {
+    "date": "2026-12-25T04:17:36.182Z",
+    "device": "sdk_gphone64_arm64 (emulator: true)",
+    "screen": "Physical size: 720x1600",
+    "apiLevel": 36,
+    "build": "release APK, arm64-v8a",
+    "versions": {
+      "expo": "58.1.5",
+      "react-native": "0.88.2",
+      "react": "19.3.0",
+      "expo-crypto": "58.0.9"
+    },
+    "node": "v25.9.0"
+  },
+  "cut": {
+    "eventsWhenCut": 21,
+    "resumedAfter": 21,
+    "finalEvents": 95,
+    "connections": [
+      0,
+      21
+    ]
+  },
+  "alertDelayMs": 529,
+  "doubleTap": [
+    "approved"
+  ],
+  "retry": [
+    "approved",
+    "duplicate",
+    "duplicate",
+    "duplicate"
+  ],
+  "renders": {
+    "eventsPerAnswer": 95,
+    "tokenMs": 15,
+    "batchMs": 50,
+    "on": [
+      23,
+      23,
+      23,
+      23,
+      22
+    ],
+    "off": [
+      94,
+      93,
+      94,
+      94,
+      94
+    ]
+  },
+  "totalExecutions": 4
+}

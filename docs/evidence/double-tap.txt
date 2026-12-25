@@ -1,0 +1,8 @@
+Excerpt, copied from the output of an earlier verification run on 2026-12-25 (build before the
+app's "ignore a tap after success" guard). The rest of that run's output was overwritten.
+
+c1. double tap on Approve
+  PASS 1 execution; decision requests the server received: ["approved","duplicate"]
+
+Afterwards, on the same APK, with a temporary server log of every decision request: four double
+taps and two single taps, each produced exactly one request.

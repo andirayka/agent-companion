@@ -1,0 +1,37 @@
+
+> agent-companion@1.0.0 check
+> npm run typecheck && npm test
+
+
+> agent-companion@1.0.0 typecheck
+> tsc -p tsconfig.json && tsc -p tsconfig.node.json
+
+
+> agent-companion@1.0.0 test
+> node --test "test/**/*.test.ts"
+
+200 seeds × 200 steps: {"tasks":609,"cuts":2320,"requests lost":288,"refused: changed":881,"responses lost":372,"duplicates refused to run again":534,"executed":265,"app restarts":1138,"gaps":916,"refused: decided":138,"refused: expired":49}
+✔ random drops, repeats, restarts, taps and expiry (3097.564167ms)
+✔ the log numbers events from 1 without holes, and is read from any point (1.856833ms)
+✔ an approval executes once, however often it is sent (3.766708ms)
+✔ a retry of a successful approval succeeds even after it would have expired (0.669667ms)
+✔ the first decision wins (0.583916ms)
+✔ expiry: one millisecond before is accepted, on the deadline is refused (1.091792ms)
+✔ a changed action cannot be approved with the old id or the old hash (0.614083ms)
+✔ the scripted agent is deterministic and ends by proposing, not doing (69.838792ms)
+✔ a batch is one screen update; without batching it is one per event (0.512958ms)
+✔ a resume point includes events not yet on screen; repeats are ignored and holes rejected (0.290208ms)
+✔ agent output becomes one of a fixed set of blocks (0.182041ms)
+✔ text that hides or reorders characters is printed as codes (0.146167ms)
+✔ an action that cannot be shown in full is not an action to approve (0.055583ms)
+✔ the app sends nothing when the action on screen does not match its hash (0.231458ms)
+✔ a lost response is retried with the same decision, a refusal is not (0.228708ms)
+✔ a replaced action is marked as changed (0.349167ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3193.045541

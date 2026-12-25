@@ -1,0 +1,44 @@
+{"date":"2026-12-25T04:17:36.182Z","device":"sdk_gphone64_arm64 (emulator: true)","screen":"Physical size: 720x1600","apiLevel":36,"build":"release APK, arm64-v8a","versions":{"expo":"58.1.5","react-native":"0.88.2","react":"19.3.0","expo-crypto":"58.0.9"},"node":"v25.9.0"}
+
+0. control: a short streamed task
+  PASS the screen text equals the server's 95-event log; nothing executed, no notification
+
+a. the stream is cut in the middle of an answer
+  PASS cut at event ~21 of 95, resumed after 21; screen text equals the log, no gap or repeat
+
+b. approval needed while the app is in the background
+  PASS alert shown 529 ms after the server's request was seen; the service then stopped
+  PASS opened from the notification and approved; the server holds exactly 1 execution with the hash of the shown action
+
+c1. double tap on Approve
+  PASS 1 execution; decision requests the server received: ["approved"]
+
+c2. the server executes, the response is lost, the app retries
+  PASS 1 execution after a lost response and 2 more replays: ["approved","duplicate","duplicate","duplicate"]
+
+d1. an approval expires
+  PASS no button on screen, and the server refuses it: 409 expired
+
+d2. the action changes while the phone still shows the old one
+  PASS approval of the old action refused: 409 changed, nothing executed
+  PASS the new action needs a second look before Approve appears; rejected, nothing executed
+
+e. the app process is killed
+  PASS the agent link is printed as text and its HTML block is not drawn
+  PASS process 7478 killed mid-task, reopened as 8800: same text, approval waiting, nothing executed
+  PASS killed again after approving: reopens as executed, no button, still 1 execution
+
+f. renders for one streamed answer, batching on and off
+  run 1: events 95 · renders 23 · batching on
+  run 2: events 95 · renders 94 · batching off
+  run 3: events 95 · renders 23 · batching on
+  run 4: events 95 · renders 93 · batching off
+  run 5: events 95 · renders 23 · batching on
+  run 6: events 95 · renders 94 · batching off
+  run 7: events 95 · renders 23 · batching on
+  run 8: events 95 · renders 94 · batching off
+  run 9: events 95 · renders 22 · batching on
+  run 10: events 95 · renders 94 · batching off
+  PASS renders per answer of 95 events: batching on 23,23,23,23,22, off 94,93,94,94,94
+
+ALL PASSED. 4 executions on the server, one per approval that was given.
