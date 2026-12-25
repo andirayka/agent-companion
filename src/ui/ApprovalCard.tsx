@@ -21,13 +21,12 @@ const HEADINGS: Record<Approval['outcome'], string> = {
   expired: 'Expired. Nothing was sent.',
 };
 
-type Props = { approval: Approval; expired: boolean; secondsLeft: number; refused: Refused | null };
+type Props = { approval: Approval; expired: boolean; expiresAt: Date; refused: Refused | null };
 
 /** Every field of the action that will be hashed and executed. */
-export function ApprovalCard({ approval, expired, secondsLeft, refused }: Props) {
+export function ApprovalCard({ approval, expired, expiresAt, refused }: Props) {
   const fields = readAction(approval.action);
   const outcome = approval.outcome === 'pending' && expired ? 'expired' : approval.outcome;
-  const time = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`;
 
   return (
     <View testID="approval-card" style={[styles.card, outcome === 'pending' && styles.pending]}>
@@ -46,7 +45,7 @@ export function ApprovalCard({ approval, expired, secondsLeft, refused }: Props)
       ) : (
         <Text style={styles.warning}>This action cannot be shown, so it cannot be approved.</Text>
       )}
-      {outcome === 'pending' && <Text style={styles.hint}>Expires in {time}</Text>}
+      {outcome === 'pending' && <Text style={styles.hint}>Expires at {expiresAt.toLocaleTimeString()}</Text>}
       {approval.receipt && <Text style={styles.hint}>{approval.receipt}</Text>}
     </View>
   );

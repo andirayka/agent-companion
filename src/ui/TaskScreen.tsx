@@ -24,19 +24,18 @@ function Button({ id, label, onPress, tone = color.blue, disabled = false }: {
 }
 
 /**
- * Whole seconds until `expiresAt`, by the server's clock, not the phone's. The screen is
- * only rendered again when that number changes.
+ * True once the server's clock has passed `expiresAt`. One timer and no ticking countdown,
+ * so a screen that waits for the user stays still.
  */
-function useSecondsLeft(expiresAt: number | undefined, offset: { current: number }) {
-  const left = () =>
-    expiresAt === undefined ? 0 : Math.max(0, Math.ceil((expiresAt - Date.now() - offset.current) / 1000));
-  const [, setShown] = useState(0);
+function useExpired(expiresAt: number | undefined, offset: { current: number }) {
+  const [, wake] = useState(0);
+  const left = () => (expiresAt ?? Infinity) - Date.now() - offset.current;
   useEffect(() => {
     if (expiresAt === undefined) return;
-    const id = setInterval(() => setShown(left()), 250);
-    return () => clearInterval(id);
+    const id = setTimeout(() => wake((n) => n + 1), Math.max(0, left()) + 50);
+    return () => clearTimeout(id);
   }, [expiresAt]);
-  return left();
+  return left() <= 0;
 }
 
 function statusOf(view: TaskView, online: boolean, expired: boolean): [string, string] {
@@ -59,11 +58,10 @@ export function TaskScreen() {
   const task = useTask();
   const { view } = task;
   const approval = view.approval;
-  const secondsLeft = useSecondsLeft(
+  const expired = useExpired(
     approval?.outcome === 'pending' ? approval.expiresAt : undefined,
     task.clockOffset,
   );
-  const expired = approval?.outcome === 'pending' && secondsLeft === 0;
   const [status, tone] = statusOf(view, task.online, expired);
 
   // A replaced action has to be opened on purpose before it can be approved, so that a
@@ -119,7 +117,13 @@ export function TaskScreen() {
           onToggle={task.toggleBatching}
         />
         {approval && (
-          <ApprovalCard approval={approval} expired={expired} secondsLeft={secondsLeft} refused={refused} />
+          <ApprovalCard
+            approval={approval}
+            expired={expired}
+            // Server time shown on the phone's clock.
+            expiresAt={new Date(approval.expiresAt - task.clockOffset.current)}
+            refused={refused}
+          />
         )}
       </ScrollView>
       <View style={styles.footer}>
